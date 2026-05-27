@@ -1,0 +1,230 @@
+<!-- ============================================================
+     HOYLE INC. AI CHAT WIDGET
+     Paste this entire block anywhere in your website's HTML,
+     ideally just before the closing </body> tag.
+
+     SETUP: Replace YOUR_ANTHROPIC_API_KEY_HERE with your real key.
+     Get one at: https://console.anthropic.com/
+     TIP: In the Anthropic console, restrict your key to a low
+     monthly spend limit to cap any exposure risk.
+     ============================================================ -->
+
+<style>
+#hi-fab{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#e94560,#c0392b);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(233,69,96,.45);z-index:99999;transition:transform .2s,box-shadow .2s}
+#hi-fab:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(233,69,96,.55)}
+#hi-fab svg{width:24px;height:24px;fill:#fff}
+#hi-window{position:fixed;bottom:90px;right:24px;width:370px;max-height:560px;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3);background:#0a0a0a;display:flex;flex-direction:column;z-index:99998;transform:scale(0.9) translateY(20px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s ease}
+#hi-window.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all}
+#hi-header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);padding:14px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.07)}
+#hi-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#e94560,#f5a623);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0;font-family:Georgia,serif}
+#hi-hinfo{flex:1}
+#hi-hname{color:#fff;font-size:13px;font-weight:600;font-family:Georgia,serif}
+#hi-hstatus{color:rgba(255,255,255,.5);font-size:11px;display:flex;align-items:center;gap:4px;margin-top:1px}
+#hi-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;display:inline-block}
+#hi-close{background:none;border:none;color:rgba(255,255,255,.4);font-size:17px;cursor:pointer;padding:4px;transition:color .15s;line-height:1}
+#hi-close:hover{color:#fff}
+#hi-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;background:#0a0a0a;min-height:0}
+#hi-msgs::-webkit-scrollbar{width:3px}
+#hi-msgs::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px}
+.hi-msg{max-width:88%;line-height:1.55;font-size:13px;padding:9px 12px;border-radius:12px;word-break:break-word;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.hi-msg.ai{background:#1a1a2e;color:rgba(255,255,255,.86);border-radius:12px 12px 12px 2px;border:1px solid rgba(255,255,255,.06)}
+.hi-msg.ai a{color:#e94560;text-decoration:underline;word-break:break-all}
+.hi-msg.user{background:linear-gradient(135deg,#e94560,#c0392b);color:#fff;margin-left:auto;border-radius:12px 12px 2px 12px}
+.hi-msg.typing{display:flex;align-items:center;gap:4px;padding:12px 14px;background:#1a1a2e;border-radius:12px 12px 12px 2px;border:1px solid rgba(255,255,255,.06);width:fit-content}
+.hi-tdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);animation:hibounce .9s infinite}
+.hi-tdot:nth-child(2){animation-delay:.15s}
+.hi-tdot:nth-child(3){animation-delay:.3s}
+@keyframes hibounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+#hi-qbtns{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 10px}
+.hi-qb{background:rgba(233,69,96,.1);border:1px solid rgba(233,69,96,.28);color:rgba(255,255,255,.72);font-size:11px;padding:5px 10px;border-radius:20px;cursor:pointer;transition:all .18s;white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.hi-qb:hover{background:rgba(233,69,96,.2);color:#fff;border-color:rgba(233,69,96,.55)}
+#hi-inputarea{background:#111;border-top:1px solid rgba(255,255,255,.06);padding:11px;display:flex;gap:7px;align-items:flex-end}
+#hi-input{flex:1;background:#1a1a1a;border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:8px 11px;color:#fff;font-size:13px;resize:none;max-height:72px;outline:none;line-height:1.4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;transition:border-color .18s}
+#hi-input::placeholder{color:rgba(255,255,255,.28)}
+#hi-input:focus{border-color:rgba(233,69,96,.45)}
+#hi-send{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#e94560,#c0392b);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s,opacity .2s}
+#hi-send:hover{transform:scale(1.05)}
+#hi-send:disabled{opacity:.35;cursor:not-allowed;transform:none}
+#hi-send svg{width:15px;height:15px;fill:#fff}
+@media(max-width:420px){#hi-window{right:12px;left:12px;width:auto;bottom:80px}}
+</style>
+
+<!-- Chat window -->
+<div id="hi-window" role="dialog" aria-label="Hoyle Inc. chat assistant">
+  <div id="hi-header">
+    <div id="hi-avatar">HI</div>
+    <div id="hi-hinfo">
+      <div id="hi-hname">Hoyle Inc. Assistant</div>
+      <div id="hi-hstatus"><span id="hi-dot"></span>Online — ready to help</div>
+    </div>
+    <button id="hi-close" aria-label="Close chat" onclick="hiToggle()">✕</button>
+  </div>
+  <div id="hi-msgs" aria-live="polite"></div>
+  <div id="hi-qbtns">
+    <button class="hi-qb" onclick="hiQuick('What music promotion services do you offer?')">🎵 Music Promo</button>
+    <button class="hi-qb" onclick="hiQuick('Tell me about the Hip Hop Directory')">🗂 Hip Hop Directory</button>
+    <button class="hi-qb" onclick="hiQuick('What books does Hoyle Inc. sell?')">📚 Books</button>
+    <button class="hi-qb" onclick="hiQuick('What is the Artist Development Package?')">🚀 Artist Dev</button>
+  </div>
+  <div id="hi-inputarea">
+    <textarea id="hi-input" rows="1" placeholder="Ask me anything about Hoyle Inc..."></textarea>
+    <button id="hi-send" aria-label="Send message" onclick="hiSend()">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Floating action button -->
+<button id="hi-fab" aria-label="Open Hoyle Inc. chat" onclick="hiToggle()">
+  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+</button>
+
+<script>
+(function(){
+  // -------------------------------------------------------
+  // REPLACE THIS WITH YOUR REAL ANTHROPIC API KEY
+  // Get one at: https://console.anthropic.com/
+  // -------------------------------------------------------
+  var HI_API_KEY = 'YOUR_ANTHROPIC_API_KEY_HERE';
+
+  var HI_SYSTEM = "You are the official AI assistant for Hoyle Inc., a multi-division company. Be friendly, enthusiastic, and helpful. Keep responses concise (2-4 sentences max unless listing products). Always include relevant purchase links when recommending products. Use emojis sparingly but naturally.\n\nCOMPANY DIVISIONS:\n- Free Music Advertising / Hoyle Inc. (music promotion)\n- Hip Hop Directory (HHD)\n- GODMAN THE TELEKINETIC (comics & books)\n- Fresh Aura Clean\n- Spliff N Fiff\n- BAHGBOYZ Clothing\n\nMUSIC PROMOTION SERVICES & LINKS:\n- Artist Development Package ($1,000): https://hoyleincorporated.com/b/nz3wB\n- Apple Music Basic: https://hoyleincorporated.com/b/applemusic\n- Apple Music Standard: https://hoyleincorporated.com/b/applemusic?variant=1777577130207\n- Apple Music Premium: https://hoyleincorporated.com/b/applemusic?variant=1777577149543\n- YouTube Music Promotion: https://hoyleincorporated.com/b/usZcn\n- PR Blog Post: https://hoyleincorporated.com/b/9AGYj\n- Triple Your Royalties: https://hoyleincorporated.com/b/byDYj\n- SoundCloud 7-Day: https://hoyleincorporated.com/b/0acNj?variant=1758305798598\n- SoundCloud 30-Day: https://hoyleincorporated.com/b/0acNj?variant=1758305817822\n- SoundCloud 3 Months: https://hoyleincorporated.com/b/0acNj?variant=1758305910862\n- SoundCloud 6 Months: https://hoyleincorporated.com/b/0acNj?variant=1758306024769\n- SoundCloud 1 Year: https://hoyleincorporated.com/b/0acNj?variant=1758306033783\n- Spotify Advertising 30-Day: https://hoyleincorporated.com/b/tr2q4?variant=1747938796051\n- Spotify 60-Day: https://hoyleincorporated.com/b/tr2q4?variant=1747938829273\n- Spotify 90-Day: https://hoyleincorporated.com/b/tr2q4?variant=1747938803740\n- Spotify 6 Months: https://hoyleincorporated.com/b/tr2q4?variant=1747947776144\n- Spotify 12 Months: https://hoyleincorporated.com/b/tr2q4?variant=1747947785827\n- TikTok 6-10 Videos: https://hoyleincorporated.com/b/MoOwU?variant=1747934081716\n- TikTok 60-90 Videos: https://hoyleincorporated.com/b/MoOwU?variant=1747934242883\n- TikTok 106-160 Videos: https://hoyleincorporated.com/b/MoOwU?variant=1747934299203\n- Go Viral Music Promotion: https://hoyleincorporated.com/b/hfNlp\n- All Music Services: https://hoyleincorporated.com/collection/music-promotion-services\n\nHIP HOP DIRECTORY (HHD):\n- HHD Collection: https://hoyleincorporated.com/collection/hip-hop-directory-hhd-promotion\n- Spotify Playlist Placement ($4.99): https://hoyleincorporated.com/b/kwf3b\n- Featured Artist Slot ($59.99): https://hoyleincorporated.com/b/sxQiB\n- Custom Banners ($44.99): https://hoyleincorporated.com/b/kQ5sj\n- New Release Promo Package: https://hoyleincorporated.com/b/bi09h\n- YouTube Playlist Placement ($199.99): https://hoyleincorporated.com/b/z7Um9\n\nBOOKS & GODMAN:\n- GODMAN THE TELEKINETIC Issue #1: https://hoyleincorporated.com/b/godmanthetelekinetic?variant=1778129206726\n- Telekinesis Revealed: https://hoyleincorporated.com/b/oBPQj\n- The Big Head Scientist: https://hoyleincorporated.com/b/LnwRg\n- The Secret Science Behind Miracles: https://hoyleincorporated.com/b/XjdKL\n- GODMAN THE BOOK: https://hoyleincorporated.com/b/75GrE\n- Dictionary of The Torah Names And Words: https://hoyleincorporated.com/b/Vua7t\n- Powers of the Psalms: https://hoyleincorporated.com/b/0ic5Z\n- All Books: https://hoyleincorporated.com/collection/books-for-sale\n\nLEAD GEN FUNNEL: https://mailchi.mp/freemusicadvertising/c6y74su454\n\nWhen someone wants to buy, give them the direct link. When asked generally, briefly describe and offer relevant options with links.";
+
+  var hiMsgs = [];
+  var hiLoading = false;
+  var hiOpen = false;
+  var hiGreeted = false;
+
+  window.hiToggle = function(){
+    hiOpen = !hiOpen;
+    var w = document.getElementById('hi-window');
+    var fab = document.getElementById('hi-fab');
+    if(hiOpen){
+      w.classList.add('open');
+      fab.innerHTML = '<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+      if(!hiGreeted){ hiGreet(); hiGreeted = true; }
+      setTimeout(function(){ document.getElementById('hi-input').focus(); }, 300);
+    } else {
+      w.classList.remove('open');
+      fab.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>';
+    }
+  };
+
+  function hiGreet(){
+    hiAddMsg('ai', '👋 Hey! I\'m the Hoyle Inc. AI assistant. I can help you with <strong>music promotion</strong>, the <strong>Hip Hop Directory</strong>, <strong>GODMAN books</strong>, or anything else we offer. What can I do for you today?');
+  }
+
+  function hiAddMsg(role, html){
+    var d = document.getElementById('hi-msgs');
+    var el = document.createElement('div');
+    el.className = 'hi-msg ' + (role === 'user' ? 'user' : 'ai');
+    el.innerHTML = html;
+    d.appendChild(el);
+    d.scrollTop = d.scrollHeight;
+    return el;
+  }
+
+  function hiShowTyping(){
+    var d = document.getElementById('hi-msgs');
+    var el = document.createElement('div');
+    el.className = 'hi-msg typing';
+    el.id = 'hi-typing';
+    el.innerHTML = '<span class="hi-tdot"></span><span class="hi-tdot"></span><span class="hi-tdot"></span>';
+    d.appendChild(el);
+    d.scrollTop = d.scrollHeight;
+  }
+
+  function hiRemoveTyping(){
+    var t = document.getElementById('hi-typing');
+    if(t) t.remove();
+  }
+
+  // Converts plain-text API reply to safe display HTML
+  function hiRenderText(text){
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+      .replace(/\n/g, '<br>');
+  }
+
+  window.hiQuick = function(text){
+    document.getElementById('hi-input').value = text;
+    hiSend();
+  };
+
+  window.hiSend = async function(){
+    if(hiLoading) return;
+    var inp = document.getElementById('hi-input');
+    var text = inp.value.trim();
+    if(!text) return;
+    inp.value = '';
+    inp.style.height = 'auto';
+    document.getElementById('hi-qbtns').style.display = 'none';
+    hiAddMsg('user', hiRenderText(text));
+    hiMsgs.push({ role: 'user', content: text });
+    hiLoading = true;
+    document.getElementById('hi-send').disabled = true;
+    hiShowTyping();
+
+    try {
+      var res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': HI_API_KEY,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-calls': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 1024,
+          system: HI_SYSTEM,
+          messages: hiMsgs
+        })
+      });
+
+      var data = await res.json();
+      hiRemoveTyping();
+
+      if(!res.ok){
+        var errMsg = (data.error && data.error.message) ? data.error.message : 'Unknown error (HTTP ' + res.status + ')';
+        hiAddMsg('ai', 'Sorry, I ran into an issue: <em>' + errMsg + '</em>. Please try again! 😅');
+        hiLoading = false;
+        document.getElementById('hi-send').disabled = false;
+        return;
+      }
+
+      var block = data.content && data.content.find(function(b){ return b.type === 'text'; });
+      var reply = block ? block.text : "Sorry, I couldn't get a response right now. Please try again!";
+      hiAddMsg('ai', hiRenderText(reply));
+      hiMsgs.push({ role: 'assistant', content: reply });
+
+    } catch(e) {
+      hiRemoveTyping();
+      hiAddMsg('ai', 'Oops — something went wrong connecting to the assistant. Please try again in a moment! 😅');
+    }
+
+    hiLoading = false;
+    document.getElementById('hi-send').disabled = false;
+  };
+
+  document.getElementById('hi-input').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); hiSend(); }
+  });
+
+  document.getElementById('hi-input').addEventListener('input', function(){
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 72) + 'px';
+  });
+
+  // Auto-open after 4 seconds on first visit — remove these lines to disable
+  setTimeout(function(){
+    if(!hiOpen) hiToggle();
+  }, 4000);
+})();
+</script>
+<!-- ============================================================
+     END HOYLE INC. AI CHAT WIDGET
+     ============================================================ -->
